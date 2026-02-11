@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0a0a0a" />
+  <meta name="description" content="Net Speed Up — Continuously refresh URLs in the background to bypass ISP web loading limitations." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Net Speed Up — URL Manager</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>" />
+</head>
+<body>
+  <div class="app-container">
+
+    <!-- ===== Header ===== -->
+    <header class="header">
+      <div class="header-left">
+        <button class="hamburger-btn" id="drawerToggle" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="12" x2="15" y2="12"/>
+            <line x1="3" y1="18" x2="18" y2="18"/>
+          </svg>
+        </button>
+        <h1 class="header-title">URL Manager</h1>
+      </div>
+      <div class="header-status">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">Idle</span>
+      </div>
+    </header>
+
+    <!-- ===== Main Content ===== -->
+    <main class="main-content">
+
+      <!-- URL Input -->
+      <section class="url-input-section">
+        <div class="input-wrapper">
+          <input
+            type="url"
+            id="urlInput"
+            class="url-input"
+            placeholder="Enter URL here..."
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button class="add-btn" id="addUrlBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Add
+          </button>
+        </div>
+      </section>
+
+      <!-- URL List -->
+      <section>
+        <div class="url-list-header">
+          <span class="url-list-title">Saved Links</span>
+          <span class="url-count" id="urlCount">0 links</span>
+        </div>
+        <div class="url-list" id="urlList">
+          <!-- URL cards rendered by JS -->
+        </div>
+        <div class="empty-state" id="emptyState">
+          <div class="empty-state-icon">🔗</div>
+          <p class="empty-state-text">No URLs saved yet.<br/>Add a URL above to get started.</p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ===== Refresh Info Bar ===== -->
+    <div class="refresh-info" id="refreshInfo">
+      <span>⚡ Refreshing</span>
+      <span class="refresh-info-url" id="refreshUrl"></span>
+      <span>×<span class="refresh-count" id="refreshCount">0</span></span>
+    </div>
+
+    <!-- ===== Bottom Action Buttons ===== -->
+    <div class="action-area">
+      <button class="stop-btn" id="stopBtn" title="Stop refreshing">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <rect x="6" y="6" width="12" height="12" rx="2"/>
+        </svg>
+      </button>
+      <div class="start-btn-wrapper" id="startWrapper">
+        <div class="start-glow-ring"></div>
+        <div class="start-neon-ring"></div>
+        <button class="start-btn" id="startBtn">START</button>
+      </div>
+    </div>
+
+    <!-- ===== Hidden Refresh Iframe ===== -->
+    <iframe class="refresh-frame" id="refreshFrame" sandbox="allow-scripts allow-same-origin" title="URL Refresh Frame"></iframe>
+
+  </div>
+
+  <!-- ===== Side Navigation Drawer ===== -->
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+  <nav class="drawer" id="drawer">
+    <div class="drawer-header">
+      <div class="drawer-profile">
+        <div class="drawer-avatar">BB</div>
+        <div>
+          <div class="drawer-name">Bigun Bimsara Prabodh</div>
+          <div class="drawer-subtitle">Saved Links</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="drawer-section">
+      <div class="drawer-section-title">Social Media</div>
+
+      <a class="drawer-link" href="https://www.facebook.com/share/1HHrATeRGS/" target="_blank" rel="noopener noreferrer">
+        <div class="drawer-link-icon facebook">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+        </div>
+        <div class="drawer-link-info">
+          <div class="drawer-link-name">Facebook</div>
+          <div class="drawer-link-url">facebook.com/share/1HHrATeRGS/</div>
+        </div>
+      </a>
+
+      <a class="drawer-link" href="https://github.com/bigunbimsara" target="_blank" rel="noopener noreferrer">
+        <div class="drawer-link-icon github">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+        </div>
+        <div class="drawer-link-info">
+          <div class="drawer-link-name">GitHub</div>
+          <div class="drawer-link-url">github.com/bigunbimsara</div>
+        </div>
+      </a>
+
+      <a class="drawer-link" href="https://www.instagram.com/bigun_bimsara_prabodh?igsh=MzRncm51azg4cWZx" target="_blank" rel="noopener noreferrer">
+        <div class="drawer-link-icon instagram">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+        </div>
+        <div class="drawer-link-info">
+          <div class="drawer-link-name">Instagram</div>
+          <div class="drawer-link-url">instagram.com/bigun_bimsara_prabodh</div>
+        </div>
+      </a>
+    </div>
+
+    <div class="drawer-footer">
+      <div class="drawer-footer-text">Developed by</div>
+      <div class="drawer-footer-brand">Net Speed Up</div>
+    </div>
+  </nav>
+
+  <!-- ===== Toast ===== -->
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
